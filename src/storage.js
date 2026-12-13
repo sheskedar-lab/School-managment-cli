@@ -25,6 +25,7 @@ function parsedOrData(data) {
 export async function saveJsonArray(filePath, data) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, JSON.stringify(data, null, 2) + '\n', 'utf-8');
+}
 export function loadTraineeData() {
 const data = fs.readFileSync(TRAINEE_DATA_FILE_PATH, 'utf-8');
   return JSON.parse(data);
@@ -39,6 +40,7 @@ export function loadCourseData() {
   const data = fs.readFileSync(COURSE_DATA_FILE_PATH, 'utf-8');
   return JSON.parse(data);
 }
+
 
 export function saveCourseData(courseData) {
   const jsonData = JSON.stringify(courseData, null, 2); // Pretty-print with 2 spaces indentation

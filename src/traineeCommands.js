@@ -87,7 +87,7 @@ function deleteTrainee(args) {
     console.error('Trainee not found.');
     return;
   }
-
+}
 export function joinCourseRule(trainees, courses, traineeId, courseId) {
   const tId = Number(traineeId);
   const cId = Number(courseId);
