@@ -1,10 +1,31 @@
 [
   {
-    "id": 12345,
-    "firstName": "John",
-    "lastName": "Doe"
+    "id": 1,
+    "firstName": "Sara",
+    "lastName": "Al-Mansoor",
+    "email": "sara.almansoor@example.com",
+    "courseIds": [101, 102]
   },
   {
+    "id": 2,
+    "firstName": "Daan",
+    "lastName": "Vermeer",
+    "email": "daan.vermeer@example.com",
+    "courseIds": [101, 102, 103]
+  },
+  {
+    "id": 3,
+    "firstName": "Fatima",
+    "lastName": "Benali",
+    "email": "fatima.benali@example.com",
+    "courseIds": [102]
+  },
+  {
+    "id": 4,
+    "firstName": "Lucas",
+    "lastName": "De Vries",
+    "email": "lucas.devries@example.com",
+    "courseIds": []
     "id": 12346,
     "firstName": "Emma",
     "lastName": "Wilson"
