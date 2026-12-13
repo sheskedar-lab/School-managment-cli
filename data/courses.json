@@ -1,13 +1,26 @@
 [
   {
-    "id": 87421,
-    "name": "Intro to JavaScript",
-    "startDate": "2027-02-01",
-    "participants": [
-      12345,
-      12346,
-      12347,
-      12347
-    ]
+    "id": 101,
+    "title": "CLI & Git Fundamentals",
+    "startDate": "2026-11-02",
+    "durationWeeks": 2
+  },
+  {
+    "id": 102,
+    "title": "JavaScript Core",
+    "startDate": "2026-11-16",
+    "durationWeeks": 4
+  },
+  {
+    "id": 103,
+    "title": "Node.js & File Persistence",
+    "startDate": "2026-12-14",
+    "durationWeeks": 3
+  },
+  {
+    "id": 104,
+    "title": "Web APIs & Databases",
+    "startDate": "2027-01-11",
+    "durationWeeks": 4
   }
 ]

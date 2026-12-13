@@ -1,184 +1,165 @@
-import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
+import {
+  COURSES_FILE,
+  TRAINEES_FILE,
+  loadJsonArray,
+  saveJsonArray,
+} from './storage.js';
 
-function addCourse(args) {
-  const [id, name, startDate, participants] = args;
-  const courseData = loadCourseData();
-  const existingCourse = courseData.find((course) => course.id === Number(id));
-  if (existingCourse) {
-    console.error(`Course with ID ${id} already exists.`);
-    return;
+export function validateCourseFields(title, startDate, durationWeeks) {
+  if (!title || !title.trim()) {
+    return 'Course title is required.';
   }
-  const newCourse = {
-    id: Number(id),
-    name,
-    startDate,
-    participants: participants ? participants.split(',') : [],
+  if (!startDate || !/^\d{4}-\d{2}-\d{2}$/.test(startDate.trim())) {
+    return 'Start date must follow YYYY-MM-DD format.';
+  }
+  const weeks = Number(durationWeeks);
+  if (!Number.isInteger(weeks) || weeks <= 0) {
+    return 'Duration must be a positive whole number of weeks.';
+  }
+  return null;
+}
+
+export function buildCourseRecord(courses, title, startDate, durationWeeks) {
+  const nextId =
+    courses.reduce(
+      (maxId, item) => Math.max(maxId, Number(item.id) || 0),
+      100
+    ) + 1;
+
+  return {
+    id: nextId,
+    title: title.trim(),
+    startDate: startDate.trim(),
+    durationWeeks: Number(durationWeeks),
   };
-  courseData.push(newCourse);
-  saveCourseData(courseData);
-  console.log(`Course ${name} added successfully.`);
 }
 
-function updateCourse(args) {
-  const [id, name, startDate, participants] = args;
-  const courseData = loadCourseData();
-  const courseIndex = courseData.findIndex(
-    (course) => course.id === Number(id)
-  );
-  if (courseIndex === -1) {
-    console.error(`Course with ID ${id} not found.`);
-    return;
+export function applyCourseUpdate(
+  courses,
+  id,
+  title,
+  startDate,
+  durationWeeks
+) {
+  const numericId = Number(id);
+  const exists = courses.some((c) => c.id === numericId);
+  if (!exists) {
+    return { error: `Course #${id} does not exist.`, courses };
   }
-  courseData[courseIndex] = {
-    id: Number(id),
-    name,
-    startDate,
-    participants: participants ? participants.split(',') : [],
-  };
-  courseData[courseIndex].name = name;
-  courseData[courseIndex].startDate = startDate;
-  courseData[courseIndex].participants = participants
-    ? participants.split(',')
-    : [];
-  saveCourseData(courseData);
-  console.log(`Course ${name} updated successfully.`);
+
+  const updated = courses.map((c) =>
+    c.id === numericId
+      ? {
+          ...c,
+          title: title.trim(),
+          startDate: startDate.trim(),
+          durationWeeks: Number(durationWeeks),
+        }
+      : c
+  );
+
+  return { error: null, courses: updated };
 }
 
-function deleteCourse(args) {
-  const [id] = args;
-  const courseData = loadCourseData();
-  const courseIndex = courseData.findIndex(
-    (course) => course.id === Number(id)
-  );
-  if (courseIndex === -1) {
-    console.error(`Course with ID ${id} not found.`);
-    return;
-  }
-  courseData.splice(courseIndex, 1);
-  saveCourseData(courseData);
-  console.log(`Course with ID ${id} deleted successfully.`);
-}
+export async function handleCourseCommand(
+  subcommand,
+  args,
+  paths = { coursesPath: COURSES_FILE, traineesPath: TRAINEES_FILE }
+) {
+  const courses = await loadJsonArray(paths.coursesPath);
+  const trainees = await loadJsonArray(paths.traineesPath);
 
-function joinCourse(args) {
-  const [courseId, traineeId] = args;
-  const courseData = loadCourseData();
-  const traineeData = loadTraineeData();
-  console .log('Course ID:', courseId,'\nTrainee ID:', traineeId,'\nCourse Data:', courseData,'\nTrainee Data:', traineeData);
-
-  const course = courseData.find((course) => course.id === Number(courseId));
-  const trainee = traineeData.find(
-    (trainee) => trainee.id === Number(traineeId)
-  );
-
-  if (!course) {
-    console.error(`Course with ID ${courseId} not found.`);
-    return;
-  }
-
-  if (!trainee) {
-    console.error(`Trainee with ID ${traineeId} not found.`);
-    return;
-  }
-
-  if (course.participants.includes(traineeId)) {
-    console.error(
-      `Trainee with ID ${traineeId} is already enrolled in course ${course.name}.`
-    );
-    return;
-  }
-  const traineeCourse = courseData.find((course) =>
-    course.participants.includes(traineeId)
-  );
-  if (traineeCourse && traineeCourse.length >= 5) {
-    console.error(
-      `Trainee cannot be enrolled in more than 5 courses. Trainee with ID ${traineeId} is already enrolled in course ${traineeCourse.name}.`
-    );
-    return;
-  }
-  if (course.participants.length >= 20) {
-    console.log(`Course cannot add more than 20 participants.`);
-    return;
-  }
-  course.participants.push(Number(traineeId));
-  saveCourseData(courseData);
-  console.log(`Trainee joined course ${course.name} successfully.`);
-}
-
-function leaveCourse(args) {
-  const [courseId, traineeId] = args;
-  const courseData = loadCourseData();
-
-  const course = courseData.find((course) => course.id === Number(courseId));
-  if (!course) {
-    console.error(`Course with ID ${courseId} not found.`);
-    return;
-  }
-  if (!course.participants.includes(Number(traineeId))) {
-    console.error(
-      `Trainee with ID ${traineeId} is not enrolled in course ${course.name}.`
-    );
-    return;
-  }
-  course.participants = course.participants.filter(
-    (id) => id !== Number(traineeId)
-  );
-  saveCourseData(courseData);
-  console.log(
-    `Trainee with ID ${traineeId} left course ${course.name} successfully.`
-  );
-}
-
-function getCourse(args) {
-  const [id] = args;
-  const courseData = loadCourseData();
-  const course = courseData.find((course) => course.id === Number(id));
-  if (!course) {
-    console.error(`Course with ID ${id} not found.`);
-    return;
-  }
-  console.log(
-    `Course Details: ID: ${course.id}, Name: ${course.name}, Start Date: ${course.startDate}`
-  );
-}
-
-function getAllCourses() {
-  const courseData = loadCourseData();
-  if (courseData.length === 0) {
-    console.log('No courses found.');
-    return;
-  }
-  console.log('List of All Courses:');
-  courseData.forEach((course) => {
-    console.log(
-      `ID: ${course.id},\n Name: ${course.name}, \nStart Date: ${course.startDate}`
-    );
-  });
-}
-
-export function handleCourseCommand(subcommand, args) {
   switch (subcommand) {
-    case 'add':
-      addCourse(args);
-      break;
-    case 'update':
-      updateCourse(args);
-      break;
-    case 'delete':
-      deleteCourse(args);
-      break;
-    case 'join':
-      joinCourse(args);
-      break;
-    case 'leave':
-      leaveCourse(args);
-      break;
-    case 'get':
-      getCourse(args);
-      break;
-    case 'list':
-      getAllCourses();
-      break;
+    case 'add': {
+      const [title, startDate, durationWeeks] = args;
+      const err = validateCourseFields(title, startDate, durationWeeks);
+      if (err) {
+        return `Error: ${err} Usage: course add "<title>" <YYYY-MM-DD> <durationWeeks>`;
+      }
+      const created = buildCourseRecord(
+        courses,
+        title,
+        startDate,
+        durationWeeks
+      );
+      await saveJsonArray(paths.coursesPath, [...courses, created]);
+      return `Added course #${created.id}: "${created.title}" starting ${created.startDate} (${created.durationWeeks} weeks)`;
+    }
+
+    case 'list': {
+      if (courses.length === 0) {
+        return 'No courses found.';
+      }
+      return courses
+        .map((c) => {
+          const enrolledCount = trainees.filter((t) =>
+            t.courseIds.includes(c.id)
+          ).length;
+          return `#${c.id} | ${c.title} | Starts: ${c.startDate} | ${c.durationWeeks} weeks | Trainees: ${enrolledCount}`;
+        })
+        .join('\n');
+    }
+
+    case 'get': {
+      const [id] = args;
+      const course = courses.find((c) => c.id === Number(id));
+      if (!course) {
+        return `Error: Course #${id} not found.`;
+      }
+      const participants = trainees
+        .filter((t) => t.courseIds.includes(course.id))
+        .map((t) => `#${t.id} ${t.firstName} ${t.lastName}`)
+        .join(', ');
+
+      return [
+        `ID: ${course.id}`,
+        `Title: ${course.title}`,
+        `Start Date: ${course.startDate}`,
+        `Duration: ${course.durationWeeks} weeks`,
+        `Participants: ${participants || 'None'}`,
+      ].join('\n');
+    }
+
+    case 'update': {
+      const [id, title, startDate, durationWeeks] = args;
+      if (!id || !title || !startDate || !durationWeeks) {
+        return 'Error: Usage: course update <id> "<title>" <YYYY-MM-DD> <durationWeeks>';
+      }
+      const err = validateCourseFields(title, startDate, durationWeeks);
+      if (err) {
+        return `Error: ${err}`;
+      }
+      const result = applyCourseUpdate(
+        courses,
+        id,
+        title,
+        startDate,
+        durationWeeks
+      );
+      if (result.error) {
+        return `Error: ${result.error}`;
+      }
+      await saveJsonArray(paths.coursesPath, result.courses);
+      return `Updated course #${id}.`;
+    }
+
+    case 'delete': {
+      const [id] = args;
+      const numericId = Number(id);
+      if (!courses.some((c) => c.id === numericId)) {
+        return `Error: Course #${id} not found.`;
+      }
+      const remainingCourses = courses.filter((c) => c.id !== numericId);
+      const cleanedTrainees = trainees.map((t) => ({
+        ...t,
+        courseIds: t.courseIds.filter((cId) => cId !== numericId),
+      }));
+      await saveJsonArray(paths.coursesPath, remainingCourses);
+      await saveJsonArray(paths.traineesPath, cleanedTrainees);
+      return `Deleted course #${numericId} and removed it from trainee enrollments.`;
+    }
+
     default:
-      console.error(`Unknown course subcommand: ${subcommand}`);
+      return 'Unknown course subcommand. Available: add, list, get, update, delete';
   }
 }
